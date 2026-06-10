@@ -19,11 +19,12 @@ export function normalizeLanguage(
 }
 
 export function readStoredLanguage(): AppLanguage {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "ko";
   try {
-    return normalizeLanguage(window.localStorage.getItem(LANGUAGE_STORAGE_KEY));
+    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return stored === null ? "ko" : normalizeLanguage(stored);
   } catch {
-    return "en";
+    return "ko";
   }
 }
 

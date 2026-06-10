@@ -14,7 +14,7 @@ from deeptutor.services.path_service import get_path_service
 
 DEFAULT_UI_SETTINGS: dict[str, Any] = {
     "theme": "light",
-    "language": "en",
+    "language": "ko",
 }
 
 

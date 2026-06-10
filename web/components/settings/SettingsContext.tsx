@@ -368,7 +368,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const [status, setStatus] = useState<SystemStatus | null>(null);
   const [theme, setTheme] = useState<UiSettings["theme"]>("light");
-  const [language, setLanguage] = useState<UiSettings["language"]>("en");
+  const [language, setLanguage] = useState<UiSettings["language"]>("ko");
   const [catalog, setCatalog] = useState<Catalog>(defaultCatalog());
   const [draft, setDraft] = useState<Catalog>(defaultCatalog());
   const [modelAccess, setModelAccess] = useState<ModelAccess | null>(null);

@@ -74,7 +74,7 @@ class SidebarNavOrder(BaseModel):
 
 class UISettings(BaseModel):
     theme: Literal["light", "dark", "glass", "snow"] = "light"
-    language: Literal["zh", "en", "ko"] = "en"
+    language: Literal["zh", "en", "ko"] = "ko"
     sidebar_description: Optional[str] = None
     sidebar_nav_order: Optional[SidebarNavOrder] = None
 
