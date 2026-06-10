@@ -10,10 +10,27 @@ when a tool result reports an error, and when to stop the loop.
 
 from __future__ import annotations
 
+from deeptutor.services.prompt.language import append_language_directive
+
 
 def pick_language(language: str) -> str:
-    """Normalize language code to 'zh' or 'en'."""
-    return "zh" if (language or "en").lower().startswith("zh") else "en"
+    """Normalize language code to 'zh', 'en' or 'ko'."""
+    lang_lower = (language or "en").lower()
+    if lang_lower.startswith("zh"):
+        return "zh"
+    if lang_lower.startswith("ko"):
+        return "ko"
+    return "en"
+
+
+def _localized_system_prompt(language: str, en_prompt: str, zh_prompt: str) -> str:
+    """Pick the zh/en template; for other languages append a reader-language directive."""
+    lang = pick_language(language)
+    if lang == "zh":
+        return zh_prompt
+    if lang == "en":
+        return en_prompt
+    return append_language_directive(en_prompt, lang)
 
 
 # --------------------------------------------------------------------------- #
@@ -35,7 +52,7 @@ ANALYZER_SYSTEM_ZH = (
 
 
 def analyzer_system_prompt(language: str) -> str:
-    return ANALYZER_SYSTEM_ZH if pick_language(language) == "zh" else ANALYZER_SYSTEM_EN
+    return _localized_system_prompt(language, ANALYZER_SYSTEM_EN, ANALYZER_SYSTEM_ZH)
 
 
 # --------------------------------------------------------------------------- #
@@ -113,7 +130,7 @@ ROUTER_SYSTEM_ZH = """\
 
 
 def router_system_prompt(language: str) -> str:
-    return ROUTER_SYSTEM_ZH if pick_language(language) == "zh" else ROUTER_SYSTEM_EN
+    return _localized_system_prompt(language, ROUTER_SYSTEM_EN, ROUTER_SYSTEM_ZH)
 
 
 # --------------------------------------------------------------------------- #
@@ -136,4 +153,4 @@ SYNTHESIZER_SYSTEM_ZH = (
 
 
 def synthesizer_system_prompt(language: str) -> str:
-    return SYNTHESIZER_SYSTEM_ZH if pick_language(language) == "zh" else SYNTHESIZER_SYSTEM_EN
+    return _localized_system_prompt(language, SYNTHESIZER_SYSTEM_EN, SYNTHESIZER_SYSTEM_ZH)

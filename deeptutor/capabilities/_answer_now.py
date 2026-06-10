@@ -139,6 +139,12 @@ def make_skip_notice(*, capability: str, language: str, stages_skipped: list[str
     if language.startswith("zh"):
         joined = "、".join(stages_skipped)
         return f"> ⚡ 已跳过 `{capability}` 的 {joined} 阶段，以下为基于已有信息的快速结果。"
+    if language.startswith("ko"):
+        joined = ", ".join(stages_skipped)
+        return (
+            f"> ⚡ `{capability}`의 {joined} 단계를 건너뛰었습니다. "
+            "아래는 현재까지의 정보를 바탕으로 한 빠른 결과입니다."
+        )
     joined = ", ".join(stages_skipped)
     return (
         f"> ⚡ Skipped {joined} stage(s) of `{capability}`; the result below is "

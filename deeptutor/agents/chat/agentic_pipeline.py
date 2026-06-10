@@ -312,7 +312,13 @@ class AgenticChatPipeline:
     """Run chat as a single iterative LLM loop with native tool calling."""
 
     def __init__(self, language: str = "en") -> None:
-        self.language = "zh" if language.lower().startswith("zh") else "en"
+        lang_lower = language.lower()
+        if lang_lower.startswith("zh"):
+            self.language = "zh"
+        elif lang_lower.startswith("ko"):
+            self.language = "ko"
+        else:
+            self.language = "en"
         self.llm_config = get_llm_config()
         self.binding = getattr(self.llm_config, "binding", None) or "openai"
         self.model = getattr(self.llm_config, "model", None)

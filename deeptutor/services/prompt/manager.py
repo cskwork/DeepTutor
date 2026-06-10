@@ -23,7 +23,13 @@ class PromptManager:
     LANGUAGE_FALLBACKS = {
         "zh": ["zh", "cn", "en"],
         "en": ["en", "zh", "cn"],
+        "ko": ["ko", "en", "zh", "cn"],
     }
+
+    # Languages whose prompt files may be PARTIAL translations: the file is
+    # deep-merged over the next available fallback file, so upstream prompt
+    # additions keep working while only the translated keys are overridden.
+    OVERLAY_LANGUAGES = {"ko"}
 
     # Supported modules
     MODULES = [
@@ -98,9 +104,30 @@ class PromptManager:
         lang_code: str,
         subdirectory: str | None,
     ) -> dict[str, Any]:
-        """Load prompt file with language fallback."""
+        """Load prompt file with language fallback.
+
+        For OVERLAY_LANGUAGES the primary file may be a partial translation:
+        it is deep-merged over the next available fallback file instead of
+        replacing it wholesale.
+        """
         prompt_dirs = self._candidate_prompt_dirs(module_name)
         fallback_chain = self.LANGUAGE_FALLBACKS.get(lang_code, ["en"])
+
+        if lang_code in self.OVERLAY_LANGUAGES:
+            overlay = self._load_single_language(
+                prompt_dirs, fallback_chain[0], agent_name, subdirectory
+            )
+            base: dict[str, Any] | None = None
+            for lang in fallback_chain[1:]:
+                base = self._load_single_language(prompt_dirs, lang, agent_name, subdirectory)
+                if base is not None:
+                    break
+            if overlay is not None:
+                return self._deep_merge(base, overlay) if base else overlay
+            if base is not None:
+                return base
+            print(f"Warning: No prompt file found for {module_name}/{agent_name}")
+            return {}
 
         for prompts_dir in prompt_dirs:
             for lang in fallback_chain:
@@ -115,6 +142,36 @@ class PromptManager:
 
         print(f"Warning: No prompt file found for {module_name}/{agent_name}")
         return {}
+
+    def _load_single_language(
+        self,
+        prompt_dirs: list[Path],
+        lang: str,
+        agent_name: str,
+        subdirectory: str | None,
+    ) -> dict[str, Any] | None:
+        """Load the first existing prompt file for one language, or None."""
+        for prompts_dir in prompt_dirs:
+            prompt_file = self._resolve_prompt_path(prompts_dir, lang, agent_name, subdirectory)
+            if prompt_file and prompt_file.exists():
+                try:
+                    with open(prompt_file, encoding="utf-8") as f:
+                        return yaml.safe_load(f) or {}
+                except Exception as e:
+                    print(f"Warning: Failed to load {prompt_file}: {e}")
+                    continue
+        return None
+
+    @staticmethod
+    def _deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]:
+        """Return base with overlay's keys merged in (nested dicts merged recursively)."""
+        result = dict(base)
+        for key, value in overlay.items():
+            if key in result and isinstance(result[key], dict) and isinstance(value, dict):
+                result[key] = PromptManager._deep_merge(result[key], value)
+            else:
+                result[key] = value
+        return result
 
     def _candidate_prompt_dirs(self, module_name: str) -> list[Path]:
         """Return legacy and current prompt roots for a module."""

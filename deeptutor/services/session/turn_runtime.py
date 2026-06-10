@@ -1731,7 +1731,9 @@ class TurnRuntimeManager:
         try:
             from deeptutor.services.llm import stream as llm_stream
 
-            zh = str(ui_language or "").lower().startswith("zh")
+            lang_lower = str(ui_language or "").lower()
+            zh = lang_lower.startswith("zh")
+            ko = lang_lower.startswith("ko")
             if zh:
                 sys_prompt = (
                     "你需要为一段对话生成一个简洁的标题。"
@@ -1743,6 +1745,17 @@ class TurnRuntimeManager:
                     "请基于以下对话生成标题：\n\n"
                     f"[用户]\n{_clip_text(first_user, 800)}\n\n"
                     f"[助手]\n{_clip_text(first_assistant, 1500)}"
+                )
+            elif ko:
+                sys_prompt = (
+                    "대화를 요약하는 간결한 제목을 생성하세요. "
+                    "제목 텍스트만 출력하고, 따옴표·Markdown 형식·끝맺음 문장부호·"
+                    '"제목:" 같은 접두사는 사용하지 마세요. 4-8 단어 이내로 작성하세요.'
+                )
+                user_prompt = (
+                    "다음 대화의 제목을 생성하세요:\n\n"
+                    f"[사용자]\n{_clip_text(first_user, 800)}\n\n"
+                    f"[어시스턴트]\n{_clip_text(first_assistant, 1500)}"
                 )
             else:
                 sys_prompt = (

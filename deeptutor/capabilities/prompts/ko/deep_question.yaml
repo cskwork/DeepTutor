@@ -1,0 +1,6 @@
+status:
+  topic_required: "사용자 지정 문제 생성을 위해 주제가 필요합니다."
+  parsing_uploaded: "업로드된 시험지를 분석하고 템플릿을 추출하는 중..."
+  parsing_directory: "분석된 시험지를 불러오고 템플릿을 추출하는 중..."
+  mimic_needs_paper: "모방 모드에는 업로드된 PDF 또는 분석된 시험지 디렉터리가 필요합니다."
+  llm_call_failed: "LLM 호출에 실패했습니다."

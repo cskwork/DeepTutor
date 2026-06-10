@@ -1,0 +1,37 @@
+# ResearchPipeline 한국어 부분 번역 (UI 노출 문자열만).
+# PromptManager의 OVERLAY_LANGUAGES 병합으로 en/pipeline.yaml 위에 덮어써집니다.
+# LLM 프로토콜 프롬프트는 en 원본을 그대로 사용합니다.
+
+labels:
+  rephrase: "주제 구체화"
+  decompose: "하위 주제 구성"
+  research_step: "리서치 블록"
+  reasoning: "추론"
+  tool_call: "도구 호출"
+  retrieve: "검색"
+  note: "근거 요약"
+  report_outline: "보고서 구조 계획"
+  report_intro: "서론 작성"
+  report_section: "섹션 작성"
+  report_conclusion: "결론 작성"
+  queue_append: "하위 주제 추가됨"
+  references_heading: "참고 문헌"
+  addendum_title: "추가 발견 사항"
+  addendum_intent: "앞선 섹션에 자연스럽게 들어가지 못한 리서치 블록을 다룹니다."
+
+notices:
+  protocol_retry: "모델이 액션 라벨 프로토콜을 위반하여 재시도합니다."
+  empty_tool_result: "도구가 결과를 반환하지 않았습니다."
+  start_retrieval: "검색을 시작합니다"
+  tool_unknown_error: "{tool} 실행 중 오류가 발생했습니다."
+  too_many_tool_calls: "{requested}개의 도구 호출이 요청되어 {limit}개로 제한했습니다."
+  max_iterations_reached: "이 블록의 반복 한도에 도달하여 FINISH를 강제합니다."
+  rephrase_cap_reached: "ask_user 한도({max_rounds}회)에 도달했습니다. 이전 답변을 바탕으로 최선의 구체화된 주제로 지금 FINISH를 출력하세요."
+  rephrase_only_ask_user: "rephrase 단계에서는 `ask_user`만 호출할 수 있습니다. `{tool}`은 무시됩니다."
+  append_rejected_empty: "APPEND 거부: 라벨 다음 첫 줄에 제목을 제공하세요."
+  append_rejected_full: "APPEND 거부: 주제 큐가 가득 찼습니다. 현재 블록 리서치를 계속하고 완료되면 FINISH를 출력하세요."
+  append_rejected_full_progress: "큐가 가득 차서 추가를 거부했습니다: {title}"
+  append_rejected_duplicate: "APPEND 거부: 기존 블록 {existing_id}({existing_title!r})과 너무 유사합니다."
+  append_rejected_dup_progress: "APPEND 거부: {title}은(는) 기존 블록 {existing}과 너무 유사합니다"
+  append_accepted: "블록 {new_block_id} 추가됨: {title}"
+  append_accepted_progress: "하위 주제가 큐에 추가되었습니다: {title} (새 블록 {new_block_id})"
